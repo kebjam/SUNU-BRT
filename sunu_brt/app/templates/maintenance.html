@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% macro jeton(id) %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ id }}">{% endmacro %}
+{% block content %}
+{% if vue == 'flotte' %}<div class="row g-3">{% for b in bus %}<div class="col-sm-6 col-xl-4"><div class="carte"><h2 class="h5">{{ b.numero_parc }} <span class="badge e-{{ b.statut }}">{{ b.statut|replace('_',' ')|lower }}</span></h2><p>{{ b.immatriculation }}<br>{{ b.constructeur }} {{ b.libelle_modele }}</p>
+  {% if b.statut != 'HORS_SERVICE' %}<form method="post" action="{{ url_for('.statut') }}">{{ jeton(b.id_bus) }}<button class="btn btn-sm btn-outline-secondary">{{ 'Remettre en service' if b.statut == 'EN_MAINTENANCE' else 'Passer en maintenance' }}</button></form>{% endif %}</div></div>{% endfor %}</div>
+{% else %}{% set m = modif or {} %}
+<form method="post" action="{{ url_for('.intervention_enregistrer') }}" class="carte row g-2 mx-0 mb-3">{{ jeton(m.id_intervention or '') }}
+  <h2 class="h6">{{ 'Modifier l’intervention ' ~ m.id_intervention if modif else 'Nouvelle intervention' }}</h2>
+  <div class="col-md-3"><label class="form-label">Bus</label><select class="form-select" name="bus">{% for b in bus %}<option value="{{ b.id_bus }}" {{ 'selected' if b.id_bus == m.id_bus }}>{{ b.numero_parc }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label">Type</label><select class="form-select" name="type">{% for t in types %}<option {{ 'selected' if t == m.type_intervention }}>{{ t }}</option>{% endfor %}</select></div>
+  <div class="col-md-3"><label class="form-label">Début</label><input class="form-control" type="datetime-local" name="date_debut" value="{{ m.date_debut.strftime('%Y-%m-%dT%H:%M') if m.date_debut }}" required></div>
+  <div class="col-md-3"><label class="form-label">Fin (vide : en cours)</label><input class="form-control" type="datetime-local" name="date_fin" value="{{ m.date_fin.strftime('%Y-%m-%dT%H:%M') if m.date_fin }}"></div>
+  <div class="col-md-3"><label class="form-label">Coût (FCFA)</label><input class="form-control" type="number" min="0" name="cout" value="{{ m.cout_fcfa or 0 }}"></div>
+  <div class="col-md-9"><label class="form-label">Description</label><input class="form-control" name="description" value="{{ m.description or '' }}" maxlength="2000"></div>
+  <div><button class="btn btn-brt">Enregistrer</button>{% if modif %} <a class="btn btn-link" href="{{ url_for('.interventions') }}">Annuler</a>{% endif %}</div></form>
+<div class="carte table-responsive"><a class="btn btn-outline-secondary mb-2" href="?csv=1"><i class="bi bi-download"></i> Exporter en CSV</a><table class="table align-middle"><thead><tr><th>Bus</th><th>Type</th><th>Début</th><th>Fin</th><th>Coût</th><th>Actions</th></tr></thead><tbody>
+{% for r in rows %}<tr><td>{{ r.numero_parc }}</td><td>{{ r.type_intervention|lower }}</td><td>{{ r.date_debut.strftime('%d/%m/%Y %H:%M') }}</td><td>{{ r.date_fin.strftime('%d/%m/%Y %H:%M') if r.date_fin else 'en cours' }}</td><td>{{ r.cout_fcfa }}</td>
+<td class="text-nowrap"><a class="btn btn-sm btn-outline-secondary" href="{{ url_for('.interventions', id=r.id_intervention) }}">Modifier</a>
+{% if current_user.role == 'ADMIN' %}<form method="post" action="{{ url_for('.intervention_supprimer') }}" class="d-inline" data-confirmer="Supprimer cette intervention ?">{{ jeton(r.id_intervention) }}<button class="btn btn-sm btn-outline-danger">Supprimer</button></form>{% endif %}</td></tr>{% endfor %}</tbody></table></div>
+{% endif %}
+{% endblock %}

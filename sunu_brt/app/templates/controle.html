@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block content %}
+{% if choix %}<form class="d-flex gap-2 mb-3" style="max-width:480px"><select class="form-select" name="controleur" aria-label="Contrôleur">{% for c in choix %}<option value="{{ c.id }}" {{ 'selected' if c.id == cid }}>{{ c.nom }}</option>{% endfor %}</select><button class="btn btn-outline-secondary text-nowrap">Agir pour lui</button></form>{% endif %}
+{% if vue == 'historique' %}<div class="carte table-responsive"><table class="table"><thead><tr><th>Date</th><th>Voyage</th><th>Support</th><th>Résultat</th><th>Amende (FCFA)</th></tr></thead><tbody>
+  {% for r in rows %}<tr><td>{{ r.h.strftime('%d/%m %H:%M') }}</td><td>{{ r.id_voyage }}</td><td>{{ r.id_support or '—' }}</td><td><span class="badge e-{{ r.resultat }}">{{ r.resultat|replace('_',' ')|lower }}</span></td><td>{{ r.amende or '—' }}</td></tr>{% else %}<tr><td colspan="5">Aucun contrôle.</td></tr>{% endfor %}</tbody></table></div>
+{% else %}<div style="max-width:520px">
+  <form class="carte mb-3"><input type="hidden" name="controleur" value="{{ cid }}">
+    <label class="form-label">Numéro de support</label><input class="form-control form-control-lg mb-2" type="number" min="1" name="support" value="{{ sid or '' }}" autofocus>
+    <button class="btn btn-brt">Vérifier</button>{% if vue == 'nouveau' %} <button class="btn btn-outline-danger" name="sans" value="1">Aucun support présenté</button>{% endif %}</form>
+  {% if resultat %}<div class="carte text-center"><div class="verdict e-{{ resultat }}">{{ resultat|replace('_',' ')|capitalize }}</div>
+    {% if voyages %}<form method="post" class="text-start mt-3"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="controleur" value="{{ cid }}"><input type="hidden" name="support" value="{{ sid or '' }}"><input type="hidden" name="attendu" value="{{ resultat }}">
+      <label class="form-label">Voyage en cours</label><select class="form-select mb-2" name="voyage">{% for v in voyages %}<option value="{{ v.id_voyage }}">Voyage {{ v.id_voyage }}, bus {{ v.numero_parc }}, {{ v.sens|lower }}</option>{% endfor %}</select>
+      {% if resultat != 'CONFORME' %}<label class="form-label">Amende (FCFA)</label><input class="form-control mb-2" type="number" min="1" name="amende" value="{{ amende }}" required>{% endif %}
+      <button class="btn btn-brt w-100">Enregistrer le contrôle</button></form>
+    {% else %}<p class="mt-3 mb-0">Aucun voyage en cours : le contrôle ne peut pas être enregistré.</p>{% endif %}</div>{% endif %}
+</div>{% endif %}
+{% endblock %}

@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3"><div class="col-lg-7"><div class="carte"><ul class="frise">
+{% for p in passages %}<li class="{{ 'fait' if p.reelle }}"><strong>{{ p.nom_station }}</strong> prévu à {{ p.prevue.strftime('%H:%M') }}{% if p.reelle %}, arrivé à {{ p.reelle.strftime('%H:%M') }} <span class="badge">retard {{ retard(p.prevue, p.reelle) }} min</span>{% endif %}</li>{% endfor %}
+</ul></div></div>
+<div class="col-lg-5"><form class="carte" method="post" action="{{ url_for('admin.voyage_agir', vid=v.id_voyage) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label">Bus</label><select class="form-select mb-2" name="bus">{% for b in bus %}<option value="{{ b.id }}" {{ 'selected' if b.id == v.id_bus }}>{{ b.nom }}</option>{% endfor %}</select>
+  <label class="form-label">Conducteur</label><select class="form-select mb-3" name="conducteur">{% for c in conducteurs %}<option value="{{ c.id }}" {{ 'selected' if c.id == v.id_conducteur }}>{{ c.nom }}</option>{% endfor %}</select>
+  <button class="btn btn-brt" name="action" value="affecter">Réaffecter</button>
+  <button class="btn btn-outline-danger" name="action" value="supprimer" onclick="return confirm('Supprimer ce voyage et ses passages ?')">Supprimer</button>
+</form></div></div>
+{% endblock %}

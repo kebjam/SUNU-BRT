@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% macro jeton() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="usager" value="{{ uid }}">{% endmacro %}
+{% macro cartes() %}<div class="row g-3 mb-3">{% for s in supports %}<div class="col-md-6 col-xl-4"><div class="carte ticket {{ 'actif' if s.produit }}">
+  <h2 class="h5">Support n° {{ s.id_support }} <span class="badge">{{ s.type_support|replace('_',' ') }}</span></h2>
+  {% if s.produit %}<p class="mb-0"><strong>Titre actif</strong> : {{ s.produit }}<br>Expire dans {% if s.minutes >= 2880 %}{{ s.minutes // 1440 }} jours{% elif s.minutes >= 120 %}{{ s.minutes // 60 }} h{% else %}{{ s.minutes }} min{% endif %}<br>{{ 'Voyages illimités' if s.restants is none else s.restants ~ ' voyage(s) restant(s)' }}</p>
+  {% else %}<p class="mb-0 text-secondary">Aucun titre actif</p>{% endif %}{% if s.ouvert %}<span class="badge e-EN_MAINTENANCE">trajet en cours</span>{% endif %}
+</div></div>{% else %}<div class="col"><div class="carte vide">Aucun support.</div></div>{% endfor %}</div>{% endmacro %}
+{% block content %}
+{% if choix %}<form class="d-flex gap-2 mb-3" style="max-width:480px"><select class="form-select" name="usager" aria-label="Usager">{% for c in choix %}<option value="{{ c.id }}" {{ 'selected' if c.id == uid }}>{{ c.nom }}</option>{% endfor %}</select><button class="btn btn-outline-secondary text-nowrap">Agir pour lui</button></form>{% endif %}
+{% if vue == 'espace' %}
+  {% if usager %}<form method="post" class="carte mb-3 d-flex flex-wrap gap-2 align-items-center">{{ jeton() }}<strong class="me-auto">{{ usager.prenom }} {{ usager.nom }}</strong><input class="form-control w-auto" name="telephone" value="{{ usager.telephone or '' }}" aria-label="Téléphone" required><button class="btn btn-brt">Changer mon téléphone</button></form>{% endif %}
+  {{ cartes() }}
+{% elif vue == 'supports' %}{{ cartes() }}
+  <form method="post" class="carte d-flex gap-2" style="max-width:480px">{{ jeton() }}<select class="form-select" name="type" aria-label="Type">{% for t in types %}<option>{{ t }}</option>{% endfor %}</select><button class="btn btn-brt text-nowrap">Émettre un support</button></form>
+{% elif vue == 'acheter' %}
+  {% if supports %}<form method="post">{{ jeton() }}<div class="carte mb-3 row g-2 mx-0"><div class="col-md-6"><label class="form-label">Support</label><select class="form-select" name="support">{% for s in supports %}<option value="{{ s.id_support }}">n° {{ s.id_support }} ({{ s.type_support }})</option>{% endfor %}</select></div><div class="col-md-6"><label class="form-label">Paiement</label><select class="form-select" name="moyen">{% for m in moyens %}<option value="{{ m }}">{{ m|replace('_',' ')|lower }}</option>{% endfor %}</select></div></div>
+  <div class="row g-3">{% for p in produits %}<div class="col-sm-6 col-xl-3"><div class="carte ticket actif h-100 d-flex flex-column"><h2 class="h6">{{ p.libelle }}</h2><p class="fs-4 fw-bold mb-1">{{ p.prix_fcfa }} FCFA</p><p class="text-secondary small">{{ 'Voyages illimités' if p.nb_voyages is none else p.nb_voyages ~ ' voyage(s)' }}<br>Valable {% if p.duree_validite_min >= 1440 %}{{ p.duree_validite_min // 1440 }} jours{% else %}{{ p.duree_validite_min }} min{% endif %}{% if p.reserve_moins_25_ans %}<br>Moins de 25 ans{% endif %}</p><button class="btn btn-brt mt-auto" name="produit" value="{{ p.id_produit }}">Acheter</button></div></div>{% endfor %}</div></form>
+  {% else %}<div class="carte vide">Émettez d’abord un support dans « Mes supports ».</div>{% endif %}
+{% endif %}
+{% if vue in ('espace','historique') %}
+<div class="row g-3"><div class="col-lg-6"><div class="carte table-responsive"><h2 class="h6">Achats</h2><table class="table table-sm">{% for a in achats %}<tr><td>{{ a.h.strftime('%d/%m %H:%M') }}</td><td>n° {{ a.id_support }}</td><td>{{ a.libelle }}</td><td>{{ a.montant_fcfa }} FCFA</td></tr>{% else %}<tr><td>Aucun achat.</td></tr>{% endfor %}</table></div></div>
+<div class="col-lg-6"><div class="carte table-responsive"><h2 class="h6">Validations</h2><table class="table table-sm">{% for v in validations %}<tr><td>{{ v.h.strftime('%d/%m %H:%M') }}</td><td>n° {{ v.id_support }}</td><td>{{ v.type_validation|lower }}</td><td>{{ v.nom_station }}</td></tr>{% else %}<tr><td>Aucune validation.</td></tr>{% endfor %}</table></div></div></div>
+{% endif %}
+{% endblock %}

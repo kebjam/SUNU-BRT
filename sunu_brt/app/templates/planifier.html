@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% macro garde(noms) %}{% for n in noms %}<input type="hidden" name="{{ n }}" value="{{ f.get(n, '') }}">{% endfor %}{% endmacro %}
+{% block content %}
+<div class="carte" style="max-width:640px"><p class="fw-semibold">Étape {{ etape }} sur 3</p>
+<form method="{{ 'post' if etape == 3 else 'get' }}">
+{% if etape == 1 %}
+  <label class="form-label">Ligne</label><select class="form-select mb-2" name="ligne" required>{% for l in lignes %}<option value="{{ l.id_ligne }}">{{ l.code_ligne }} : {{ l.nom_ligne }}</option>{% endfor %}</select>
+  <label class="form-label">Sens</label><select class="form-select mb-2" name="sens"><option>ALLER</option><option>RETOUR</option></select>
+  <label class="form-label">Date</label><input class="form-control mb-2" type="date" name="date" required>
+  <label class="form-label">Heure de départ</label><input class="form-control mb-3" type="time" name="heure" required>
+  <button class="btn btn-brt">Voir les bus disponibles</button>
+{% elif etape == 2 %}{{ garde(['ligne','sens','date','heure']) }}
+  <label class="form-label">Bus disponible</label><select class="form-select mb-2" name="bus" required>{% for b in bus %}<option value="{{ b.id }}">{{ b.nom }}</option>{% endfor %}</select>
+  <label class="form-label">Conducteur disponible</label><select class="form-select mb-3" name="conducteur" required>{% for c in conducteurs %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}</select>
+  <button class="btn btn-brt">Voir les horaires</button>
+{% else %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{{ garde(['ligne','sens','date','heure','bus','conducteur']) }}
+  {% for a, h in passages %}<div class="row g-2 mb-2 align-items-center"><div class="col-sm-6">{{ a.nom_station }}</div><div class="col-sm-6"><input class="form-control" type="datetime-local" name="prevue" value="{{ h.strftime('%Y-%m-%dT%H:%M') }}" aria-label="Heure prévue à {{ a.nom_station }}" required></div></div>{% endfor %}
+  <button class="btn btn-brt">Planifier le voyage</button>
+{% endif %}
+  <a class="btn btn-link" href="{{ url_for('admin.planifier' if etape > 1 else 'admin.voyages') }}">{{ 'Recommencer' if etape > 1 else 'Annuler' }}</a>
+</form></div>
+{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row g-3 mb-3">{% for libelle, valeur, icone in kpi %}<div class="col-sm-6 col-xl-3"><div class="carte ticket actif"><i class="bi bi-{{ icone }} fs-3"></i><p class="fs-3 fw-bold mb-0">{{ valeur }}</p><span class="text-secondary">{{ libelle }}</span></div></div>{% endfor %}</div>
+<div class="row g-3">{% for id, t, col in [('canal','Recettes du mois par canal (FCFA)','col-lg-6'),('flotte','Répartition de la flotte','col-lg-6'),('stations','Entrées : 10 premières stations','col-12')] %}
+<div class="{{ col }}"><div class="carte"><h2 class="h6">{{ t }}</h2><div style="height:280px"><canvas id="g-{{ id }}" aria-label="{{ t }}" role="img"></canvas></div>{% if not series[id].valeurs %}<p class="text-secondary mb-0">Pas encore de données.</p>{% endif %}</div></div>{% endfor %}</div>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const series = {{ series|tojson }};
+const couleurs = ['#1B8A5A', '#F5B700', '#D62839', '#1F2A37', '#6b7785'];
+for (const [id, type] of [['canal', 'bar'], ['flotte', 'doughnut'], ['stations', 'bar']]) {
+  new Chart(document.getElementById('g-' + id), {type,
+    data: {labels: series[id].labels, datasets: [{data: series[id].valeurs, backgroundColor: type === 'doughnut' ? couleurs : couleurs[id === 'canal' ? 1 : 0]}]},
+    options: {maintainAspectRatio: false, plugins: {legend: {display: type === 'doughnut'}}}});
+}
+</script>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block content %}
+{% if choix %}<form class="d-flex gap-2 mb-3" style="max-width:480px"><select class="form-select" name="conducteur" aria-label="Conducteur">{% for c in choix %}<option value="{{ c.id }}" {{ 'selected' if c.id == cid }}>{{ c.nom }}</option>{% endfor %}</select><button class="btn btn-outline-secondary text-nowrap">Agir pour lui</button></form>{% endif %}
+{% if not voyages %}<div class="carte vide"><i class="bi bi-calendar-x"></i><p>Aucun voyage prévu aujourd’hui.</p></div>
+{% elif vue == 'voyages' %}{% for v in voyages %}<div class="carte mb-3"><h2 class="h5">Voyage {{ v.id_voyage }}, {{ v.sens|lower }}, bus {{ v.numero_parc }}</h2><ul class="frise mt-3">
+  {% for p in v.passages %}<li class="{{ 'fait' if p.reelle }}"><strong>{{ p.nom_station }}</strong> {{ p.prevue.strftime('%H:%M') }}
+    {% if p.reelle %}<span class="badge {{ 'e-HAUTE' if retard(p.prevue, p.reelle) > 3 else 'e-CONFORME' }}">retard {{ retard(p.prevue, p.reelle) }} min</span>
+    {% elif p.ordre_station == v.suivant %}<form method="post" action="{{ url_for('conducteur.arrivee') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="voyage" value="{{ v.id_voyage }}"><input type="hidden" name="ordre" value="{{ p.ordre_station }}"><input type="hidden" name="conducteur" value="{{ cid }}"><button class="btn btn-sm btn-brt">Arrivé à cet arrêt</button></form>{% endif %}</li>{% endfor %}</ul></div>{% endfor %}
+{% elif vue == 'bus' %}{% for v in voyages %}<div class="carte mb-3" style="max-width:480px"><h2 class="h4">{{ v.numero_parc }}</h2><p>Voyage {{ v.id_voyage }}<br>{{ v.immatriculation }}<br>{{ v.constructeur }} {{ v.libelle_modele }}, {{ v.capacite_places }} places</p><span class="badge e-{{ v.statut }}">{{ v.statut|replace('_',' ')|lower }}</span></div>{% endfor %}
+{% else %}<form method="post" class="carte" style="max-width:560px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="conducteur" value="{{ cid }}">
+  <label class="form-label">Voyage</label><select class="form-select mb-2" name="voyage">{% for v in voyages %}<option value="{{ v.id_voyage }}">Voyage {{ v.id_voyage }}, bus {{ v.numero_parc }}</option>{% endfor %}</select>
+  <label class="form-label">Gravité</label><select class="form-select mb-2" name="gravite">{% for g in gravites %}<option>{{ g }}</option>{% endfor %}</select>
+  <label class="form-label">Que s’est-il passé ?</label><textarea class="form-control mb-3" name="description" rows="4" required maxlength="2000"></textarea>
+  <button class="btn btn-brt">Signaler l’incident</button></form>{% endif %}
+{% endblock %}

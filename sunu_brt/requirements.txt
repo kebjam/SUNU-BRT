@@ -1,0 +1,8 @@
+Flask>=3.0,<4
+PyMySQL>=1.1
+cryptography>=42
+Flask-Login>=0.6.3
+Flask-WTF>=1.2
+argon2-cffi>=23
+python-dotenv>=1.0
+gunicorn>=22

@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% block title %}Connexion{% endblock %}
+{% block content %}
+<div class="connexion">
+  <form method="post" class="carte">
+    <div class="marque sombre"><i class="bi bi-bus-front"></i> SUNU BRT</div>
+    <div class="ligne-brt"></div>
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label" for="login">Identifiant</label>
+    <input class="form-control mb-3" id="login" name="login" autocomplete="username" required autofocus>
+    <label class="form-label" for="mdp">Mot de passe</label>
+    <input class="form-control mb-4" id="mdp" name="mdp" type="password" autocomplete="current-password" required>
+    <button class="btn btn-brt w-100">Se connecter</button>
+    <p class="small text-secondary mt-3 mb-0">Projet académique, non officiel</p>
+  </form>
+</div>
+{% endblock %}

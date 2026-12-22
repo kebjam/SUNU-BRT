@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="carte">
+  {% if edition %}<button class="btn btn-brt float-end" data-bs-toggle="modal" data-bs-target="#fiche"><i class="bi bi-plus-lg"></i> Nouveau</button>{% endif %}
+  <a class="btn btn-outline-secondary float-end me-2" href="?csv=1"><i class="bi bi-download"></i> Exporter en CSV</a>
+  <input type="search" class="form-control mb-3" id="recherche" placeholder="Rechercher…" aria-label="Rechercher" style="max-width:320px">
+  {% if rows %}
+  <div class="table-responsive"><table class="table table-hover align-middle" id="liste">
+    <thead><tr>{% for _, l in cols %}<th role="button">{{ l }}</th>{% endfor %}{% if edition %}<th data-fixe>Actions</th>{% endif %}</tr></thead>
+    <tbody>{% for r in rows %}<tr>{% for n, _ in cols %}{% set v = r[n] %}<td>
+      {%- if v is none %}<span class="text-secondary">—</span>
+      {%- elif n in ('actif','est_pole_echange','reserve_moins_25_ans') %}{{ 'Oui' if v else 'Non' }}
+      {%- elif n in ('statut','type_service','resultat','gravite','type_validation','role','sens') %}<span class="badge e-{{ v }}">{{ v|replace('_',' ')|lower }}</span>
+      {%- else %}{{ v|brut|string|truncate(80) }}{% endif %}</td>{% endfor %}
+    {% if edition %}<td class="text-nowrap">
+      <button class="btn btn-sm btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#fiche" data-ligne='{{ r.fiche|tojson }}' aria-label="Modifier"><i class="bi bi-pencil"></i></button>
+      <form method="post" action="{{ url_for('admin.' ~ edition ~ '_supprimer') }}" class="d-inline" data-confirmer="Supprimer définitivement cet enregistrement ?"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="pk" value="{{ r.fiche.pk }}"><button class="btn btn-sm btn-outline-danger" aria-label="Supprimer"><i class="bi bi-trash"></i></button></form>
+    </td>{% endif %}</tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="d-flex justify-content-end align-items-center gap-2"><button class="btn btn-sm btn-outline-secondary" id="prec">Précédent</button><span id="page"></span><button class="btn btn-sm btn-outline-secondary" id="suiv">Suivant</button></div>
+  {% else %}<div class="vide"><i class="bi bi-inbox"></i><p>Aucun enregistrement pour le moment.</p></div>{% endif %}
+</div>
+{% if edition %}
+<div class="modal fade" id="fiche" tabindex="-1" {% if saisie %}data-saisie='{{ saisie|tojson }}'{% endif %}><div class="modal-dialog"><form method="post" class="modal-content" action="{{ url_for('admin.' ~ edition ~ '_enregistrer') }}">
+  <div class="modal-header"><h2 class="modal-title h5">{{ titre }}</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+  <div class="modal-body"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="pk">
+  {% for c in champs %}<div class="mb-2"><label class="form-label" for="f-{{ c.nom }}">{{ c.libelle }}</label>
+    {% if c.type == 'bool' %}<input type="checkbox" class="form-check-input ms-2" id="f-{{ c.nom }}" name="{{ c.nom }}" data-champ>
+    {% elif c.options is not none %}<select class="form-select" id="f-{{ c.nom }}" name="{{ c.nom }}" data-champ {% if c.requis %}required{% endif %}><option value="">{{ 'Choisir…' if c.requis else 'Aucun' }}</option>{% for v, l in c.options %}<option value="{{ v }}">{{ l }}</option>{% endfor %}</select>
+    {% else %}<input class="form-control" id="f-{{ c.nom }}" name="{{ c.nom }}" data-champ type="{{ {'int':'number','decimal':'number'}.get(c.type, c.type) }}" {% if c.type == 'decimal' %}step="any"{% endif %} {% if c.min is not none %}min="{{ c.min }}"{% endif %} {% if c.exemple %}placeholder="{{ c.exemple }}"{% endif %} {% if c.requis %}required{% endif %}>{% endif %}
+  </div>{% endfor %}</div>
+  <div class="modal-footer"><button class="btn btn-brt">Enregistrer</button></div>
+</form></div></div>{% endif %}
+{% endblock %}

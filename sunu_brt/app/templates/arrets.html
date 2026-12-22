@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="carte" style="max-width:640px">
+  <form method="get" class="d-flex gap-2 mb-3"><select class="form-select" name="ligne" aria-label="Ligne">
+    {% for l in lignes %}<option value="{{ l.id_ligne }}" {{ 'selected' if l.id_ligne == choix }}>{{ l.code_ligne }} : {{ l.nom_ligne }}</option>{% endfor %}
+  </select><button class="btn btn-outline-secondary">Afficher</button></form>
+  <ol class="list-group list-group-numbered mb-3">
+  {% for a in arrets %}<li class="list-group-item d-flex align-items-center gap-2"><span class="me-auto">{{ a.nom_station }}</span>
+    <form method="post" action="{{ url_for('admin.arrets_modifier') }}" class="d-flex gap-1">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="ligne" value="{{ choix }}"><input type="hidden" name="station" value="{{ a.id_station }}">
+      <button class="btn btn-sm btn-outline-secondary" name="action" value="monter" aria-label="Monter" {{ 'disabled' if loop.first }}><i class="bi bi-arrow-up"></i></button>
+      <button class="btn btn-sm btn-outline-secondary" name="action" value="descendre" aria-label="Descendre" {{ 'disabled' if loop.last }}><i class="bi bi-arrow-down"></i></button>
+      <button class="btn btn-sm btn-outline-danger" name="action" value="retirer" aria-label="Retirer"><i class="bi bi-x-lg"></i></button>
+    </form></li>
+  {% else %}<li class="list-group-item">Aucun arrêt sur cette ligne.</li>{% endfor %}
+  </ol>
+  {% if choix and libres %}<form method="post" action="{{ url_for('admin.arrets_modifier') }}" class="d-flex gap-2">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="ligne" value="{{ choix }}">
+    <select class="form-select" name="station" aria-label="Station">{% for s in libres %}<option value="{{ s.id_station }}">{{ s.nom_station }}</option>{% endfor %}</select>
+    <button class="btn btn-brt text-nowrap" name="action" value="ajouter">Ajouter à la fin</button></form>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="post" class="carte" style="max-width:520px"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <label class="form-label">Numéro de support</label><input class="form-control form-control-lg mb-2" type="number" min="1" name="support" value="{{ request.args.get('support','') }}" required autofocus>
+  <label class="form-label">Station</label><select class="form-select mb-3" name="station">{% for s in stations %}<option value="{{ s.id_station }}" {{ 'selected' if s.id_station|string == request.args.get('station') }}>{{ s.nom_station }}</option>{% endfor %}</select>
+  <div class="d-flex gap-2 mb-4"><button class="btn btn-success btn-lg flex-fill" name="action" value="ENTREE">Entrée</button><button class="btn btn-danger btn-lg flex-fill" name="action" value="SORTIE">Sortie</button></div>
+  <details><summary>Régulariser une entrée restée ouverte</summary><input class="form-control my-2" name="motif" placeholder="Motif (obligatoire)" aria-label="Motif" maxlength="200"><button class="btn btn-outline-secondary" name="action" value="regulariser">Régulariser la sortie</button></details>
+</form>
+{% endblock %}
