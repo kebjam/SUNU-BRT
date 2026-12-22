@@ -135,3 +135,40 @@ def erreur_intervention(debut, fin, autres):
 def controleur_du_controle(role, id_lie, saisie):
     """Règle 10 : le contrôleur vient du compte ; seul l'ADMIN peut en désigner un (tracé)."""
     return saisie if role == "ADMIN" else id_lie
+
+
+def erreur_limite_supports(deja):
+    return "3 supports au maximum par usager." if deja >= 3 else None
+
+
+def bientot_expire(restant, duree_min):
+    """Alerte dans le dernier quart de la validité, au plus 3 jours avant la fin."""
+    seuil = min(timedelta(days=3), timedelta(minutes=duree_min) / 4)
+    return timedelta(0) < restant <= seuil
+
+
+CRITERES = {"PONCTUALITE": "Ponctualité", "CONFORT": "Confort", "PROPRETE": "Propreté", "SECURITE": "Sécurité",
+            "ACCUEIL": "Accueil"}
+
+
+def erreur_avis(note, critere, commentaire):
+    if note not in (1, 2, 3, 4, 5):
+        return "La note va de 1 à 5."
+    if critere not in CRITERES:
+        return "Critère inconnu."
+    return "Commentaire limité à 500 caractères." if len(commentaire) > 500 else None
+
+
+SEUIL_RETARD_MIN = 5
+
+
+def periode(du, au, jour):
+    """Dates ISO saisies ; par défaut les 30 derniers jours. Bornes remises dans l'ordre."""
+    def lire(texte, defaut):
+        try:
+            d = datetime.fromisoformat(texte).date()
+        except (TypeError, ValueError):
+            return defaut
+        return d if 2000 <= d.year <= 2100 else defaut
+    a, b = lire(du, jour - timedelta(days=29)), lire(au, jour)
+    return (a, b) if a <= b else (b, a)

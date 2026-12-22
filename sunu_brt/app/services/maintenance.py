@@ -9,6 +9,7 @@ from ..db import query, tx
 from . import regles
 from .audit import journaliser
 from .export import en_csv
+from .notifications import notifier
 
 TYPES = ["PREVENTIVE", "CORRECTIVE"]
 
@@ -95,6 +96,9 @@ def enregistrer():
                 cur.execute("INSERT INTO INTERVENTION (type_intervention, date_debut, date_fin, cout_fcfa, description, "
                             "id_bus, id_agent) VALUES (%s,%s,%s,%s,%s,%s,%s)", (*valeurs, agent))
             cible = iid or cur.lastrowid
+            if not iid and (fin is None or fin > datetime.now()):
+                notifier(cur, f"Intervention {type_.lower()} ouverte à partir du {debut:%d/%m à %H:%M}.",
+                         role="AGENT_MAINTENANCE")
             cur.execute("UPDATE BUS SET statut='EN_MAINTENANCE' WHERE id_bus=%s AND statut='EN_SERVICE' "
                         "AND (%s IS NULL OR %s > NOW()) AND %s <= NOW()", (bus, fin, fin, debut))
             journaliser(cur, "MODIFICATION" if iid else "CREATION", "INTERVENTION", cible,

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% macro jeton() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="usager" value="{{ uid }}">{% endmacro %}
+{% macro jeton() %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="usager" value="{{ uid }}"><input type="hidden" name="_jeton" value="{{ jeton_unique() }}">{% endmacro %}
 {% macro cartes() %}<div class="row g-3 mb-3">{% for s in supports %}<div class="col-md-6 col-xl-4"><div class="carte ticket {{ 'actif' if s.produit }}">
   <h2 class="h5">Support n° {{ s.id_support }} <span class="badge">{{ s.type_support|replace('_',' ') }}</span></h2>
   {% if s.produit %}<p class="mb-0"><strong>Titre actif</strong> : {{ s.produit }}<br>Expire dans {% if s.minutes >= 2880 %}{{ s.minutes // 1440 }} jours{% elif s.minutes >= 120 %}{{ s.minutes // 60 }} h{% else %}{{ s.minutes }} min{% endif %}<br>{{ 'Voyages illimités' if s.restants is none else s.restants ~ ' voyage(s) restant(s)' }}</p>

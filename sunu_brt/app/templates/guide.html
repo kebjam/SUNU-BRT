@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block content %}
+{% set communs = [
+ ('Se connecter', ['Saisissez l’identifiant et le mot de passe remis par l’administrateur.', 'À la première connexion, choisissez un nouveau mot de passe d’au moins 10 caractères.', 'Après 5 échecs, le compte est bloqué 15 minutes.']),
+ ('Se repérer', ['Le menu donne accès aux écrans de votre rôle ; la cloche affiche vos notifications.', 'Les boutons de la barre de titre changent le thème (clair ou sombre) et, sur ordinateur, la position du menu.', 'Dans les listes : recherchez, triez en cliquant sur une colonne et changez de page.'])] %}
+{% set roles = [
+ ('ADMIN', 'Administrateur', [
+  ('Préparer le réseau', ['Créez les stations, puis les lignes.', 'Dans « Arrêts », ajoutez et ordonnez les stations de chaque ligne. Une ligne déjà desservie ne peut plus être réordonnée.']),
+  ('Flotte et personnel', ['Ajoutez les modèles, les bus, les conducteurs, les contrôleurs et les agents avec « Nouveau ».', 'Un élément déjà utilisé ne peut pas être supprimé : passez par exemple le bus « hors service ».']),
+  ('Planifier un voyage', ['Étape 1 : ligne, sens, date et heure de départ.', 'Étape 2 : bus et conducteur disponibles.', 'Étape 3 : vérifiez les heures prévues, puis validez.', 'Ouvrez un voyage pour le réaffecter ou le supprimer.']),
+  ('Comptes et suivi', ['Créez chaque compte à partir d’une personne ; réinitialisez ou désactivez au besoin.', 'Dans le tableau de bord, choisissez la période : chaque graphique donne son unité, son effectif n et sa définition.', 'Suivez incidents, avis et audit ; exportez les listes en CSV.']),
+  ('Borne simulée', ['Saisissez le support et la station, puis Entrée ou Sortie.', 'Si une sortie a été oubliée, utilisez la régularisation avec un motif.'])]),
+ ('CLIENT', 'Client', [
+  ('Obtenir un titre', ['Dans « Mes supports », émettez un support (3 au maximum).', 'Dans « Acheter un titre », choisissez le support, le paiement, puis le produit. Le paiement est simulé.', 'Les produits « jeunes » exigent d’avoir moins de 25 ans.']),
+  ('Voyager', ['Validez une Entrée puis une Sortie à chaque trajet.', 'La carte du support indique le temps et les voyages restants.', 'L’historique liste vos achats et validations.']),
+  ('Donner un avis', ['Après un trajet, ouvrez « Donner mon avis ».', 'Choisissez le trajet, le critère et une note de 1 à 5 ; le commentaire est facultatif.', 'Un seul avis par trajet et par critère.'])]),
+ ('CONDUCTEUR', 'Conducteur', [
+  ('Pendant le service', ['Ouvrez « Mes voyages du jour » et vérifiez « Mon bus ».', 'À chaque station, appuyez sur « Arrivé à cet arrêt » : le retard est calculé.']),
+  ('En cas de problème', ['Dans « Signaler un incident », choisissez le voyage et la gravité, puis décrivez les faits.'])]),
+ ('CONTROLEUR', 'Contrôleur', [
+  ('Contrôler un titre', ['Saisissez le numéro du support.', 'Conforme : titre valable et entrée faite. Non validé : titre valable sans entrée. Titre non valable : expiré ou épuisé. Sans titre : aucun support.', 'Choisissez le voyage en cours, ajustez l’amende si besoin et enregistrez.'])]),
+ ('AGENT_MAINTENANCE', 'Agent de maintenance', [
+  ('Gérer la flotte', ['« Flotte » montre l’état de chaque bus.', 'Créez une intervention ; tant qu’elle est ouverte, le bus reste en maintenance.', 'Une intervention préventive est refusée si le bus a des voyages à venir.', 'Renseignez la date de fin, puis remettez le bus en service.'])])] %}
+{% set faq = [
+ ('Un écran est vide.', 'Les écrans du conducteur et du contrôleur ne montrent que les voyages du jour ou en cours.'),
+ ('L’entrée est refusée.', 'Le titre est expiré ou épuisé, ou une entrée est déjà ouverte.'),
+ ('« Demande déjà reçue ».', 'Le formulaire a été envoyé deux fois : vérifiez le résultat avant de recommencer.'),
+ ('Mot de passe oublié.', 'Demandez à l’administrateur de le réinitialiser.')] %}
+<div style="max-width:820px">
+  <div class="carte mb-3">{% for titre_s, etapes in communs %}<h2 class="h6">{{ titre_s }}</h2><ul>{% for e in etapes %}<li>{{ e }}</li>{% endfor %}</ul>{% endfor %}</div>
+  {% for code, nom, parties in roles if current_user.role in (code, 'ADMIN') %}<details class="carte mb-3" {{ 'open' if code == current_user.role }}><summary class="h5 mb-0">{{ nom }}</summary>
+    {% for titre_s, etapes in parties %}<h3 class="h6 mt-3">{{ titre_s }}</h3><ol class="mb-0">{% for e in etapes %}<li>{{ e }}</li>{% endfor %}</ol>{% endfor %}</details>{% endfor %}
+  <div class="carte"><h2 class="h5">Questions fréquentes</h2>{% for q, r in faq %}<p class="mb-2"><strong>{{ q }}</strong><br>{{ r }}</p>{% endfor %}</div>
+</div>
+{% endblock %}

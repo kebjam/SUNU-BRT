@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="max-width:820px">
+<div class="carte mb-3 text-center">
+  <h2 class="h5 mt-3">École Nationale de la Statistique et de l’Analyse Économique Pierre Ndiaye (ENSAE)</h2>
+  <img src="{{ url_for('static', filename='ensae.png') }}" alt="Logo de l’ENSAE" style="max-width:180px;background:#fff;border-radius:10px;padding:8px">
+  <p class="mb-1">Projet Base de données 1, Groupe 2</p>
+  <p class="fs-5 fw-bold">Gestion d’un réseau de transport urbain : cas du BRT</p>
+  <ul class="list-unstyled fw-semibold mb-1"><li>Mamadou Moussa DIALLO</li><li>Jackson KEBJAM</li><li>Serigne Ndame LO</li></ul>
+  <p>Élèves ingénieurs statisticiens économistes en 2<sup>e</sup> année</p>
+  <p class="mb-0">Sous la supervision de <strong>M. Baye Demba DIACK</strong>, enseignant à l’ENSAE</p>
+</div>
+{% for titre_s, texte in [
+ ('Le thème', 'Le BRT (Bus Rapid Transit) est un système de bus à haut niveau de service circulant sur des voies réservées. À Dakar, il relie Petersen à Guédiawaye avec des bus électriques. Son exploitation produit en continu des données liées entre elles : lignes, arrêts, véhicules, conducteurs, voyages, titres de transport, validations et contrôles.'),
+ ('Importance', 'La mobilité conditionne l’accès à l’emploi, à l’école et aux soins. Un réseau bien géré réduit les temps de trajet, la congestion et la pollution. Cela suppose une information fiable sur l’offre, la demande, les recettes, la maintenance et la fraude.'),
+ ('Pertinence', 'Le sujet mobilise les notions essentielles d’un cours de bases de données : associations multiples, clés composées, contraintes d’intégrité, transactions et droits d’accès. Il intéresse aussi le statisticien économiste : les données collectées permettent de mesurer la fréquentation, la ponctualité, la fraude et la satisfaction, et d’éclairer les décisions.'),
+ ('Problématique', 'Comment organiser les données d’un réseau BRT pour garantir leur cohérence, servir chaque acteur selon son rôle et produire des indicateurs utiles au pilotage ?'),
+ ('Objectifs et démarche', 'Modéliser le domaine, traduire les règles de gestion en contraintes et en contrôles applicatifs, puis développer une application web pour l’administrateur, le client, le conducteur, le contrôleur et l’agent de maintenance.'),
+ ('Limites', 'Les données présentées sont des exemples et les paiements sont simulés. L’application est un travail académique et non le système officiel de l’exploitant.')] %}
+<div class="carte mb-3"><h2 class="h6">{{ titre_s }}</h2><p class="mb-0">{{ texte }}</p></div>{% endfor %}
+<p class="small text-secondary">Technologies : Python, Flask, MySQL, Bootstrap, Chart.js.</p>
+</div>
+{% endblock %}

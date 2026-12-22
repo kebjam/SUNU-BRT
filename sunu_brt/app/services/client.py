@@ -32,8 +32,9 @@ def _supports(uid):
         cur.execute("SELECT id_support, type_support, date_emission FROM SUPPORT WHERE id_usager <=> %s "
                     "ORDER BY id_support", (uid or None,))
         liste = cur.fetchall()
+        etats = titres.etats(cur, [s["id_support"] for s in liste])
         for s in liste:
-            instant, titre, dernier = titres.etat(cur, s["id_support"])
+            instant, titre, dernier = etats[s["id_support"]]
             s["ouvert"] = dernier == "ENTREE"
             if titre:
                 s.update(produit=titre[0]["libelle"], restants=titre[2],
@@ -81,8 +82,8 @@ def supports():
                     if not cur.fetchone():
                         abort(404)
                     cur.execute("SELECT COUNT(*) n FROM SUPPORT WHERE id_usager=%s", (uid,))
-                    if cur.fetchone()["n"] >= 3:
-                        raise ValueError("3 supports au maximum par usager.")
+                    if erreur := regles.erreur_limite_supports(cur.fetchone()["n"]):
+                        raise ValueError(erreur)
                 if type_ not in TYPES_SUPPORT:
                     raise ValueError("Type de support inconnu.")
                 cur.execute("INSERT INTO SUPPORT (type_support, date_emission, id_usager) VALUES (%s, CURDATE(), %s)",
@@ -101,6 +102,8 @@ def acheter():
     moyens = MOYENS["ADMIN" if admin else "CLIENT"]
     if request.method == "POST":
         try:
+            if not request.form.get("_jeton"):
+                raise ValueError("Formulaire incomplet : rechargez la page.")
             moyen = request.form.get("moyen")
             if moyen not in moyens:
                 raise ValueError("Moyen de paiement non autorisé.")

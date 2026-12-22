@@ -5,7 +5,7 @@ from flask import Blueprint, render_template
 
 from ..auth import role_required
 from ..crud import enregistrer, lister, supprimer
-from ..services import arrets, comptes, borne, client, conduite, controle, incidents, maintenance, tableau, voyages
+from ..services import arrets, avis, comptes, borne, client, conduite, controle, incidents, maintenance, tableau, voyages
 from ..tables_meta import EDITABLES
 
 # rôle -> (préfixe, nom, [(groupe, adresse, libellé, icône, table ou None)])
@@ -23,6 +23,7 @@ ESPACES = {
         ("Personnel", "agents", "Agents", "person-gear", "AGENT_MAINTENANCE"),
         ("Exploitation", "voyages", "Voyages", "calendar3", "VOYAGE"),
         ("Exploitation", "incidents", "Incidents", "exclamation-triangle", "INCIDENT"),
+        ("Exploitation", "avis", "Avis clients", "star", None),
         ("Billetterie", "usagers", "Usagers", "people", "USAGER"),
         ("Billetterie", "supports", "Supports", "credit-card", "SUPPORT"),
         ("Billetterie", "produits", "Produits", "tags", "PRODUIT_TARIFAIRE"),
@@ -39,6 +40,7 @@ ESPACES = {
         ("Espace client", "supports", "Mes supports", "credit-card", None),
         ("Espace client", "acheter", "Acheter un titre", "cart-plus", None),
         ("Espace client", "historique", "Historique", "clock-history", None),
+        ("Espace client", "avis", "Donner mon avis", "star", None),
         ("Espace client", "lignes", "Lignes et horaires", "signpost-split", "LIGNE"),
     ]),
     "CONDUCTEUR": ("conducteur", "Espace conducteur", [
@@ -75,8 +77,8 @@ def _vue(role, groupe, titre, table):
 
 
 # écrans écrits à la main : ils remplacent le moteur générique
-SPECIFIQUES = {"ADMIN": (arrets, comptes, voyages, incidents, borne, maintenance.ADMIN, tableau), "CONDUCTEUR": (conduite,),
-               "CLIENT": (client,),
+SPECIFIQUES = {"ADMIN": (arrets, comptes, voyages, incidents, borne, maintenance.ADMIN, tableau, avis.ADMIN), "CONDUCTEUR": (conduite,),
+               "CLIENT": (client, avis),
                "CONTROLEUR": (controle,), "AGENT_MAINTENANCE": (maintenance,)}
 
 

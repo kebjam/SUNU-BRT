@@ -15,11 +15,11 @@ PERSONNES = {"CLIENT": ("USAGER", "id_usager"), "CONDUCTEUR": ("CONDUCTEUR", "id
 def page():
     comptes = query("SELECT id_utilisateur, login, role, actif, est_proprietaire, derniere_connexion "
                     "FROM UTILISATEUR ORDER BY login")
-    personnes = []
-    for role, (table, col) in PERSONNES.items():
-        for r in query(f"SELECT p.{col} id, p.prenom, p.nom FROM {table} p WHERE NOT EXISTS "
-                       f"(SELECT 1 FROM UTILISATEUR u WHERE u.{col}=p.{col}) ORDER BY p.nom"):
-            personnes.append((f"{role}:{r['id']}", f"{role.replace('_', ' ').capitalize()} : {r['prenom']} {r['nom']}"))
+    sql = " UNION ALL ".join(
+        f"SELECT '{role}' role, p.{col} id, p.prenom, p.nom FROM {table} p WHERE NOT EXISTS "
+        f"(SELECT 1 FROM UTILISATEUR u WHERE u.{col}=p.{col})" for role, (table, col) in PERSONNES.items())
+    personnes = [(f"{r['role']}:{r['id']}", f"{r['role'].replace('_', ' ').capitalize()} : {r['prenom']} {r['nom']}")
+                 for r in query(sql + " ORDER BY role, nom")]
     return render_template("comptes.html", titre="Comptes", groupe="Administration", comptes=comptes,
                            personnes=personnes)
 

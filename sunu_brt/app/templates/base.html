@@ -1,7 +1,8 @@
 <!doctype html>
 <html lang="fr">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8">
+<script>try{document.documentElement.dataset.bsTheme=localStorage.getItem('theme')||'light';document.documentElement.dataset.menu=localStorage.getItem('menu')||'v'}catch(e){}</script><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{% block title %}{{ titre|default('SUNU BRT') }}{% endblock %} · SUNU BRT</title>
 <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
@@ -19,12 +20,19 @@
     {% if g != vu.g %}<div class="groupe">{{ g }}</div>{% set vu.g = g %}{% endif %}
     <a href="{{ url_for(ep) }}" class="{{ 'actif' if request.endpoint == ep }}"><i class="bi bi-{{ ico }}"></i>{{ lib }}</a>
   {% endfor %}
+    <div class="groupe">Aide</div>
+    <a href="{{ url_for('guide') }}" class="{{ 'actif' if request.endpoint == 'guide' }}"><i class="bi bi-question-circle"></i>Guide d’utilisation</a>
+    <a href="{{ url_for('apropos') }}" class="{{ 'actif' if request.endpoint == 'apropos' }}"><i class="bi bi-info-circle"></i>À propos</a>
   </nav>
 </aside>
 <div class="principal">
 <header class="haut">
   <button class="btn d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#barre" aria-label="Menu"><i class="bi bi-list fs-4"></i></button>
+  <div class="marque-h"><i class="bi bi-bus-front"></i> SUNU BRT</div>
   <div class="me-auto"><h1>{{ titre|default('Mon compte') }}</h1><small class="text-secondary">{{ groupe|default('Compte') }} / {{ titre|default('Mot de passe') }}</small></div>
+  <a class="btn position-relative" href="{{ url_for('notifications.page') }}" title="Notifications" aria-label="Notifications, {{ non_lues }} non lues"><i class="bi bi-bell"></i>{% if non_lues %}<span class="position-absolute top-0 start-100 translate-middle badge rounded-pill e-HAUTE">{{ non_lues if non_lues < 100 else '99+' }}</span>{% endif %}</a>
+  <button class="btn" id="btn-theme" type="button" title="Mode clair ou sombre" aria-label="Mode clair ou sombre"><i class="bi bi-circle-half"></i></button>
+  <button class="btn d-none d-lg-inline-block" id="btn-menu" type="button" title="Menu vertical ou horizontal" aria-label="Menu vertical ou horizontal"><i class="bi bi-layout-sidebar"></i></button>
   <div class="dropdown">
     <button class="btn dropdown-toggle" data-bs-toggle="dropdown">{{ current_user.login }} <span class="badge role-{{ current_user.role }}">{{ current_user.role|replace('_',' ')|lower }}</span></button>
     <div class="dropdown-menu dropdown-menu-end">
@@ -32,9 +40,18 @@
       <form method="post" action="{{ url_for('auth.logout') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="dropdown-item">Se déconnecter</button></form>
     </div>
   </div>
+  {% set aide = [('guide','Aide','Guide d’utilisation','question-circle'), ('apropos','Aide','À propos','info-circle')] %}
+  {% set tous = menu + aide %}
+  <nav class="nav-h" aria-label="Menu horizontal">
+  {% for nom in tous|map(attribute=1)|unique %}
+    {% set onglets = tous|selectattr(1, 'equalto', nom)|list %}
+    <div class="dropdown"><button class="btn btn-sm dropdown-toggle {{ 'actif' if request.endpoint in onglets|map(attribute=0)|list }}" data-bs-toggle="dropdown" type="button">{{ nom }}</button>
+      <div class="dropdown-menu">{% for ep, g, lib, ico in onglets %}<a class="dropdown-item {{ 'actif' if request.endpoint == ep }}" href="{{ url_for(ep) }}"><i class="bi bi-{{ ico }} me-2"></i>{{ lib }}</a>{% endfor %}</div></div>
+  {% endfor %}
+  </nav>
 </header>
 <main>{% block content %}{% endblock %}</main>
-<footer>Projet académique, non officiel</footer>
+<footer>Projet Base de données 1 · Groupe 2</footer>
 </div>
 {% else %}{{ self.content() }}{% endif %}
 <div class="toast-container position-fixed top-0 end-0 p-3">

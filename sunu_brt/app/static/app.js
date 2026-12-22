@@ -43,3 +43,49 @@ document.addEventListener('submit', e => {
   const question = e.target.dataset.confirmer;
   if (question && !confirm(question)) e.preventDefault();
 });
+// menu latéral : position conservée et onglet actif visible
+const nav = document.querySelector('#barre nav');
+if (nav) {
+  const montrer = () => {
+    try { nav.scrollTop = Number(sessionStorage.getItem('menu-y')) || 0; } catch (e) {}
+    const actif = nav.querySelector('a.actif');
+    if (!actif) return;
+    const n = nav.getBoundingClientRect(), a = actif.getBoundingClientRect();
+    if (a.top < n.top || a.bottom > n.bottom) nav.scrollTop += a.top - n.top - n.height / 2;
+  };
+  nav.addEventListener('scroll', () => { try { sessionStorage.setItem('menu-y', nav.scrollTop); } catch (e) {} });
+  document.getElementById('barre').addEventListener('shown.bs.offcanvas', montrer);
+  montrer();
+}
+// thème et disposition du menu, mémorisés dans le navigateur
+const racine = document.documentElement;
+const memoriser = (cle, valeur) => { try { localStorage.setItem(cle, valeur); } catch (e) {} };
+document.getElementById('btn-theme')?.addEventListener('click', () => {
+  const theme = racine.dataset.bsTheme === 'dark' ? 'light' : 'dark';
+  racine.dataset.bsTheme = theme;
+  memoriser('theme', theme);
+  if (document.querySelector('canvas')) location.reload();
+});
+document.getElementById('btn-menu')?.addEventListener('click', () => {
+  const mode = racine.dataset.menu === 'h' ? 'v' : 'h';
+  racine.dataset.menu = mode;
+  memoriser('menu', mode);
+});
+// double envoi : jeton unique par formulaire et boutons désactivés après l'envoi
+document.querySelectorAll('form[method="post"]').forEach(form => {
+  if (form.querySelector('[name="_jeton"]')) return;
+  const champ = document.createElement('input');
+  champ.type = 'hidden';
+  champ.name = '_jeton';
+  champ.value = Array.from(crypto.getRandomValues(new Uint8Array(16)), o => o.toString(16).padStart(2, '0')).join('');
+  form.append(champ);
+});
+document.addEventListener('submit', e => {
+  const form = e.target;
+  if (e.defaultPrevented || form.method !== 'post') return;
+  if (form.dataset.envoye) { e.preventDefault(); return; }
+  form.dataset.envoye = '1';
+  // après la lecture du bouton cliqué par le navigateur, sinon sa valeur serait perdue
+  setTimeout(() => form.querySelectorAll('button').forEach(b => { b.disabled = true; }), 0);
+});
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });

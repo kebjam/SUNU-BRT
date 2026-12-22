@@ -71,3 +71,28 @@ CREATE TABLE INCIDENT (id_incident INT AUTO_INCREMENT PRIMARY KEY, horodatage DA
 CREATE TABLE JOURNAL_AUDIT (id_audit INT AUTO_INCREMENT PRIMARY KEY, horodatage DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
   id_utilisateur INT NOT NULL, action VARCHAR(60) NOT NULL, table_cible VARCHAR(40), id_cible VARCHAR(40), details_json TEXT,
   FOREIGN KEY (id_utilisateur) REFERENCES UTILISATEUR(id_utilisateur)) ENGINE=InnoDB
+;
+CREATE TABLE IF NOT EXISTS JETON (jeton VARCHAR(64) PRIMARY KEY, cree_le DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP) ENGINE=InnoDB
+;
+CREATE TABLE IF NOT EXISTS NOTIFICATION (id_notification INT AUTO_INCREMENT PRIMARY KEY, id_utilisateur INT NOT NULL,
+  horodatage DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, message VARCHAR(255) NOT NULL, cle VARCHAR(80) NULL,
+  lue BOOLEAN NOT NULL DEFAULT 0, UNIQUE (id_utilisateur, cle), INDEX (id_utilisateur, lue),
+  FOREIGN KEY (id_utilisateur) REFERENCES UTILISATEUR(id_utilisateur) ON DELETE CASCADE) ENGINE=InnoDB
+;
+CREATE TABLE IF NOT EXISTS AVIS (id_avis INT AUTO_INCREMENT PRIMARY KEY, horodatage DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  note INT NOT NULL, critere ENUM('PONCTUALITE','CONFORT','PROPRETE','SECURITE','ACCUEIL') NOT NULL,
+  commentaire VARCHAR(500) NULL, id_validation INT NOT NULL, UNIQUE (id_validation, critere), CHECK (note BETWEEN 1 AND 5),
+  FOREIGN KEY (id_validation) REFERENCES VALIDATION(id_validation)) ENGINE=InnoDB
+;
+CREATE INDEX ix_validation_support ON VALIDATION (id_support, horodatage_validation);
+CREATE INDEX ix_validation_date ON VALIDATION (horodatage_validation);
+CREATE INDEX ix_achat_support ON ACHAT (id_support, horodatage_achat);
+CREATE INDEX ix_achat_date ON ACHAT (horodatage_achat);
+CREATE INDEX ix_passage_date ON PASSAGE (heure_passage_prevue);
+CREATE INDEX ix_voyage_date ON VOYAGE (date_voyage);
+CREATE INDEX ix_voyage_conducteur ON VOYAGE (id_conducteur, date_voyage);
+CREATE INDEX ix_controle_date ON CONTROLE (horodatage_controle);
+CREATE INDEX ix_incident_date ON INCIDENT (horodatage);
+CREATE INDEX ix_intervention_date ON INTERVENTION (date_debut);
+CREATE INDEX ix_avis_date ON AVIS (horodatage);
+CREATE INDEX ix_audit_date ON JOURNAL_AUDIT (horodatage)

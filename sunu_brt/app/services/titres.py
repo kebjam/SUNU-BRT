@@ -1,20 +1,42 @@
 """Lecture d'un titre, vente et validation (curseur dans une transaction)."""
 from . import regles
 from .audit import journaliser
+from .notifications import notifier
+
+
+def charger(cur, sids):
+    """Achats encore valables et validations utiles de plusieurs supports, en 3 requêtes au plus."""
+    cur.execute("SELECT NOW() n")
+    instant = cur.fetchone()["n"]
+    achats, vals = {s: [] for s in sids}, {s: [] for s in sids}
+    if not sids:
+        return instant, achats, vals
+    marques = ",".join(["%s"] * len(sids))
+    cur.execute("SELECT a.id_support, a.horodatage_achat, p.duree_validite_min, p.nb_voyages, p.libelle FROM ACHAT a "
+                f"JOIN PRODUIT_TARIFAIRE p ON p.id_produit=a.id_produit WHERE a.id_support IN ({marques}) "
+                "AND a.horodatage_achat + INTERVAL p.duree_validite_min MINUTE > %s", (*sids, instant))
+    for a in cur.fetchall():
+        achats[a["id_support"]].append(a)
+    depuis = min((a["horodatage_achat"] for liste in achats.values() for a in liste), default=instant)
+    # depuis le plus ancien achat valable, plus la toute dernière validation de chaque support
+    cur.execute("SELECT v.id_support, v.type_validation t, v.horodatage_validation h FROM VALIDATION v "
+                f"WHERE v.id_support IN ({marques}) AND (v.horodatage_validation >= %s OR v.horodatage_validation = "
+                "(SELECT MAX(x.horodatage_validation) FROM VALIDATION x WHERE x.id_support=v.id_support)) "
+                "ORDER BY v.horodatage_validation, v.id_validation", (*sids, depuis))
+    for v in cur.fetchall():
+        vals[v["id_support"]].append((v["t"], v["h"]))
+    return instant, achats, vals
+
+
+def etats(cur, sids):
+    """{support: (instant, titre valable ou None, type de la dernière validation)}"""
+    instant, achats, vals = charger(cur, sids)
+    return {s: (instant, regles.titre_valable(achats[s], [h for t, h in vals[s] if t == "ENTREE"], instant),
+                vals[s][-1][0] if vals[s] else None) for s in sids}
 
 
 def etat(cur, sid):
-    """(instant, titre valable ou None, type de la dernière validation)."""
-    cur.execute("SELECT NOW() n")
-    instant = cur.fetchone()["n"]
-    cur.execute("SELECT a.horodatage_achat, p.duree_validite_min, p.nb_voyages, p.libelle FROM ACHAT a "
-                "JOIN PRODUIT_TARIFAIRE p ON p.id_produit=a.id_produit WHERE a.id_support=%s", (sid,))
-    achats = cur.fetchall()
-    cur.execute("SELECT type_validation t, horodatage_validation h FROM VALIDATION WHERE id_support=%s "
-                "ORDER BY horodatage_validation, id_validation", (sid,))
-    vals = cur.fetchall()
-    titre = regles.titre_valable(achats, [v["h"] for v in vals if v["t"] == "ENTREE"], instant)
-    return instant, titre, vals[-1]["t"] if vals else None
+    return etats(cur, [sid])[sid]
 
 
 def verrouiller(cur, sid):
@@ -26,7 +48,7 @@ def verrouiller(cur, sid):
     return s
 
 
-def vendre(cur, support, pid, canal, moyen, trace=None):
+def vendre(cur, support, pid, canal, moyen, trace=None, auteur=None):
     cur.execute("SELECT * FROM PRODUIT_TARIFAIRE WHERE id_produit=%s", (pid,))
     p = cur.fetchone()
     cur.execute("SELECT NOW() n")
@@ -37,7 +59,9 @@ def vendre(cur, support, pid, canal, moyen, trace=None):
         raise ValueError(erreur)
     cur.execute("INSERT INTO ACHAT (horodatage_achat, canal_vente, moyen_paiement, montant_fcfa, id_support, id_produit) "
                 "VALUES (%s,%s,%s,%s,%s,%s)", (instant, canal, moyen, p["prix_fcfa"], support["id_support"], pid))
-    journaliser(cur, "ACHAT", "ACHAT", cur.lastrowid, trace)
+    journaliser(cur, "ACHAT", "ACHAT", cur.lastrowid, trace, auteur)
+    notifier(cur, f"Achat confirmé : {p['libelle']}, {p['prix_fcfa']} FCFA, support n° {support['id_support']}.",
+             colonne="id_usager", valeur=support["id_usager"])
 
 
 def valider(cur, sid, station, type_):

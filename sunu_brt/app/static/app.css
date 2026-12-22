@@ -32,3 +32,24 @@ main{padding:1.2rem}footer{text-align:center;color:#6b7785;font-size:.85rem;padd
 .frise li.fait::before{background:var(--vert)}
 .ticket{border-top:6px solid #cfd6de}.ticket.actif{border-top-color:var(--jaune)}
 .verdict{font-size:2rem;font-weight:800;padding:1.5rem;border-radius:14px}.verdict.e-NON_VALIDE{background:#f28c28;color:#1F2A37}
+/* V8 : titre figé, menu défilant */
+.haut{position:sticky;top:0;z-index:1020}
+.barre{display:flex;flex-direction:column}
+@media(min-width:992px){.barre.offcanvas-lg{display:flex;overflow:hidden;height:100vh}}
+.barre .marque{flex:none}.barre nav{flex:1;min-height:0;overflow-y:auto}
+/* V9 : thèmes clair et sombre */
+:root{--carte:#fff;--texte:#1F2A37;--doux:#5f6b79}
+[data-bs-theme=dark]{--fond:#12171e;--carte:#1c232d;--texte:#e8edf3;--doux:#a8b4c2}
+body{color:var(--texte)}.carte,.haut{background:var(--carte);color:var(--texte)}
+.vide,footer{color:var(--doux)}.frise li::before{background:var(--carte)}.frise li.fait::before{background:var(--vert)}
+.carte .table{--bs-table-bg:transparent}
+/* V9 : menu horizontal (grand écran) */
+.haut{flex-wrap:wrap}.nav-h,.marque-h{display:none}
+@media(min-width:992px){
+  html[data-menu=h] .barre.offcanvas-lg{display:none}
+  html[data-menu=h] .principal{margin-left:0}
+  html[data-menu=h] .nav-h{display:flex;flex-wrap:wrap;gap:.25rem;flex-basis:100%}
+  html[data-menu=h] .marque-h{display:block;font-weight:800;font-size:1.2rem}
+}
+.nav-h .btn{color:var(--texte)}.nav-h .btn.actif{background:var(--jaune);color:#1F2A37;font-weight:600}
+.dropdown-item.actif{background:var(--jaune);color:#1F2A37}

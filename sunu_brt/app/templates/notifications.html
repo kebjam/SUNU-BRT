@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% macro lire(id, libelle) %}<form method="post" action="{{ url_for('notifications.lire') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="id" value="{{ id }}"><button class="btn btn-sm btn-outline-secondary">{{ libelle }}</button></form>{% endmacro %}
+{% block content %}
+<div class="carte" style="max-width:720px">
+  {% if rows|selectattr('lue', 'equalto', 0)|list %}<div class="d-flex justify-content-end mb-2">{{ lire('', 'Tout marquer comme lu') }}</div>{% endif %}
+  {% for n in rows %}<div class="d-flex flex-wrap gap-2 align-items-center py-2 border-bottom">
+    <div class="me-auto {{ 'fw-semibold' if not n.lue else 'text-secondary' }}">{{ n.message }}<br><small class="text-secondary">{{ n.horodatage.strftime('%d/%m/%Y %H:%M') }}</small></div>
+    {% if not n.lue %}{{ lire(n.id_notification, 'Marquer comme lu') }}{% endif %}</div>
+  {% else %}<div class="vide"><i class="bi bi-bell"></i><p>Aucune notification.</p></div>{% endfor %}
+</div>
+{% endblock %}

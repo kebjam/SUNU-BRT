@@ -57,5 +57,25 @@ class TestRegles(unittest.TestCase):
         self.assertEqual(r.controleur_du_controle("ADMIN", None, 2), 2)
 
 
+    def test_limite_supports(self):
+        self.assertIsNone(r.erreur_limite_supports(2))
+        self.assertTrue(r.erreur_limite_supports(3))
+
+
+    def test_bientot_expire(self):
+        self.assertTrue(r.bientot_expire(T(minutes=10), 60))
+        self.assertFalse(r.bientot_expire(T(days=10), 43200))
+
+
+    def test_avis(self):
+        self.assertIsNone(r.erreur_avis(5, "CONFORT", ""))
+        self.assertTrue(r.erreur_avis(6, "CONFORT", ""))
+
+
+    def test_periode(self):
+        self.assertEqual(r.periode(None, None, H.date()), (date(2026, 11, 22), H.date()))
+        self.assertEqual(r.periode("2026-12-05", "2026-12-01", H.date()), (date(2026, 12, 1), date(2026, 12, 5)))
+
+
 if __name__ == "__main__":
     unittest.main()

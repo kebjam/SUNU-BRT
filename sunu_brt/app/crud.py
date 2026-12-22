@@ -129,11 +129,27 @@ def message_base(e):
     raise e
 
 
+def limiter_supports(cur, usager, pk):
+    """La limite vaut aussi dans l'écran administrateur (création ou changement d'usager)."""
+    cur.execute("SELECT id_usager FROM USAGER WHERE id_usager=%s FOR UPDATE", (usager,))
+    cur.execute("SELECT COUNT(*) n FROM SUPPORT WHERE id_usager=%s AND id_support<>%s", (usager, pk or 0))
+    autres = cur.fetchone()["n"]
+    if pk:
+        cur.execute("SELECT id_usager FROM SUPPORT WHERE id_support=%s", (pk,))
+        ancien = cur.fetchone()
+        if ancien and ancien["id_usager"] == usager:
+            return
+    if erreur := regles.erreur_limite_supports(autres):
+        raise ValueError(erreur)
+
+
 def enregistrer(table, slug):
     pk = request.form.get("pk", type=int)
     try:
         v = lire_formulaire(table, request.form)
         with tx() as cur:
+            if table == "SUPPORT" and v["id_usager"]:
+                limiter_supports(cur, v["id_usager"], pk)
             if pk:
                 cur.execute(f"SELECT * FROM {table} WHERE {cle(table)}=%s FOR UPDATE", (pk,))
                 avant = cur.fetchone()

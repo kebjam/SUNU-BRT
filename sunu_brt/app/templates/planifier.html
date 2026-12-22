@@ -13,7 +13,8 @@
   <label class="form-label">Bus disponible</label><select class="form-select mb-2" name="bus" required>{% for b in bus %}<option value="{{ b.id }}">{{ b.nom }}</option>{% endfor %}</select>
   <label class="form-label">Conducteur disponible</label><select class="form-select mb-3" name="conducteur" required>{% for c in conducteurs %}<option value="{{ c.id }}">{{ c.nom }}</option>{% endfor %}</select>
   <button class="btn btn-brt">Voir les horaires</button>
-{% else %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{{ garde(['ligne','sens','date','heure','bus','conducteur']) }}
+{% else %}<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">{{ garde(['ligne','sens','date','heure']) }}
+  <div class="row g-2 mb-3">{% for nom, libelle, liste in [('bus','Bus',bus), ('conducteur','Conducteur',conducteurs)] %}<div class="col-sm-6"><label class="form-label">{{ libelle }}</label><select class="form-select" name="{{ nom }}" required>{% for x in liste %}<option value="{{ x.id }}" {{ 'selected' if x.id|string == f.get(nom) }}>{{ x.nom }}</option>{% endfor %}</select></div>{% endfor %}</div>
   {% for a, h in passages %}<div class="row g-2 mb-2 align-items-center"><div class="col-sm-6">{{ a.nom_station }}</div><div class="col-sm-6"><input class="form-control" type="datetime-local" name="prevue" value="{{ h.strftime('%Y-%m-%dT%H:%M') }}" aria-label="Heure prévue à {{ a.nom_station }}" required></div></div>{% endfor %}
   <button class="btn btn-brt">Planifier le voyage</button>
 {% endif %}

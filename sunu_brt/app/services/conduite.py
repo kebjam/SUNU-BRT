@@ -6,9 +6,11 @@ from ..db import query, tx
 from . import regles
 from .audit import journaliser
 from .incidents import GRAVITES
+from .notifications import notifier
 
 DU_JOUR = ("v.id_conducteur=%s AND (v.date_voyage=CURDATE() OR EXISTS (SELECT 1 FROM PASSAGE x "
-           "WHERE x.id_voyage=v.id_voyage AND DATE(x.heure_passage_prevue)=CURDATE()))")
+           "WHERE x.id_voyage=v.id_voyage AND x.heure_passage_prevue >= CURDATE() "
+           "AND x.heure_passage_prevue < CURDATE() + INTERVAL 1 DAY))")
 
 
 def _contexte(titre):
@@ -36,11 +38,13 @@ def _trace(details=None):
 def voyages():
     cid, c = _contexte("Mes voyages du jour")
     liste = _voyages(cid)
+    passages = query(
+        "SELECT p.id_voyage, p.ordre_station, p.heure_passage_prevue prevue, p.heure_passage_reelle reelle, "
+        "s.nom_station FROM PASSAGE p JOIN ARRET a ON a.id_ligne=p.id_ligne AND a.ordre_station=p.ordre_station "
+        "JOIN STATION s ON s.id_station=a.id_station WHERE p.id_voyage IN "
+        f"({','.join(['%s'] * len(liste))}) ORDER BY prevue", [v["id_voyage"] for v in liste]) if liste else []
     for v in liste:
-        v["passages"] = query(
-            "SELECT p.ordre_station, p.heure_passage_prevue prevue, p.heure_passage_reelle reelle, s.nom_station "
-            "FROM PASSAGE p JOIN ARRET a ON a.id_ligne=p.id_ligne AND a.ordre_station=p.ordre_station "
-            "JOIN STATION s ON s.id_station=a.id_station WHERE p.id_voyage=%s ORDER BY prevue", (v["id_voyage"],))
+        v["passages"] = [p for p in passages if p["id_voyage"] == v["id_voyage"]]
         v["suivant"] = next((p["ordre_station"] for p in v["passages"] if not p["reelle"]), None)
     return render_template("conduite.html", vue="voyages", voyages=liste, retard=regles.retard_min, **c)
 
@@ -81,6 +85,7 @@ def incident():
                 cur.execute("INSERT INTO INCIDENT (horodatage, description, gravite, id_voyage, id_utilisateur) "
                             "VALUES (NOW(),%s,%s,%s,%s)", (texte[:2000], gravite, vid, current_user.id_utilisateur))
                 journaliser(cur, "CREATION", "INCIDENT", cur.lastrowid, _trace())
+                notifier(cur, f"Incident signalé (gravité {gravite.lower()}) sur le voyage {vid}.", role="ADMIN")
             flash("Incident signalé.", "success")
         return redirect(url_for("conducteur.incident", conducteur=cid))
     return render_template("conduite.html", vue="incident", voyages=liste, gravites=GRAVITES, **c)

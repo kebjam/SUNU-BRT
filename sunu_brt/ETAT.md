@@ -1,7 +1,15 @@
-# État (lot 6)
+# État (version 14)
 
 ## Fait
-Schéma (20 tables), seed, connexion / déconnexion / mot de passe, verrouillage, rôles, menu complet, listes (recherche, tri, pagination), CRUD des référentiels, formats, refus de suppression expliqués, arrêts ordonnés, comptes, audit, voyages (règles 1 à 4), incidents, espace conducteur, supports, achats, validations (règles 6 à 8), espace client, borne, contrôles (9-10), maintenance (5), espaces contrôleur et agent, tableau de bord, export CSV, ECARTS_MLD.md, tests.
+Schéma (20 tables), seed, connexion / déconnexion / mot de passe, verrouillage, rôles, menu complet, listes (recherche, tri, pagination), CRUD des référentiels, formats, refus de suppression expliqués, arrêts ordonnés, comptes, audit, voyages (règles 1 à 4), incidents, espace conducteur, supports, achats, validations (règles 6 à 8), espace client, borne, contrôles (9-10), maintenance (5), espaces contrôleur et agent, tableau de bord, export CSV, ECARTS_MLD.md, tests, pages À propos et Guide, README.
+
+V8 : titre figé, menu qui garde sa position, `python -m flask demo-data`, heure de Dakar forcée.
+V9 : mode clair/sombre et menu vertical/horizontal, mémorisés.
+V10 : double envoi refusé (table JETON, `migrations/v10.sql`), pool corrigé, saisie conservée, limite de supports.
+V11 : notifications (`migrations/v11.sql`). V12 : appeler notifier(cur, ..., role="ADMIN") à chaque nouvel avis (fait).
+V12 : avis clients (`migrations/v12.sql`).
+V13 : 11 graphiques avec filtre de période et définitions.
+V14 : une connexion par requête, boucles supprimées, filtres par date, index (`migrations/v14.sql`), guide et À propos enrichis.
 
 ## Reste
 - [P3] mode correction d’urgence, triggers.sql, portée UNE_ZONE.
